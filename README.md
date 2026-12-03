@@ -29,6 +29,14 @@ make requests afterward.
 client = Revolut::Client.new(api_key: 'my-secret-api-key', timeout: 5) # timeout in seconds, default 60
 ```
 
+For an API key from the [API Console](https://developer.revolut.com/console) with signing enabled,
+give its Ed25519 private key (PEM) as `signing_key`. The client then adds the
+`Revolut-Api-Timestamp` and `Revolut-Api-Signature` headers to each request.
+
+```ruby
+client = Revolut::Client.new(api_key: 'my-api-key', signing_key: File.read('private.pem'), environment: :sandbox)
+```
+
 Example:
 
 ```ruby

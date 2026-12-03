@@ -26,8 +26,11 @@ module Revolut
     # @option options [String] :api_key API Key provider from Revlut.
     # @option options [String] :environment Environment (Production/Sanbox).
     # @option options [Integer] :timeout Open/read timeout in seconds (default: Net::HTTP 60s).
+    # @option options [String] :signing_key Ed25519 private key (PEM) of an API Console key.
+    #   When set, each request is signed.
     def initialize(options = {})
       config.api_key = options[:api_key] if options[:api_key]
+      config.signing_key = options[:signing_key] if options[:signing_key]
       config.environment = options[:environment] if options[:environment]
       config.timeout = options[:timeout]
     end
