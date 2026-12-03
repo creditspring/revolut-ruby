@@ -5,6 +5,7 @@ require 'faraday/mashify'
 require 'json'
 
 require 'revolut/mash'
+require 'revolut/api_key_auth'
 
 module Revolut
   # A class responsible for connecting to Revolut API and making requests.
@@ -55,6 +56,7 @@ module Revolut
         builder.request :json
         builder.response :mashify
         builder.response :json
+        builder.use ApiKeyAuth, signing_key: client.config.signing_key if client.config.signing_key
       end
     end
 

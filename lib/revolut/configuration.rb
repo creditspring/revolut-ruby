@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'openssl'
+
 module Revolut
   # A class responsible for all configurations.
   class Configuration
@@ -10,6 +12,7 @@ module Revolut
     USER_AGENT = "Revolut Ruby v#{Revolut::VERSION}"
 
     attr_accessor :api_key, :timeout
+    attr_reader :signing_key
     attr_writer :url, :user_agent
 
     # Takes url provided from configuration or uses default one.
@@ -50,6 +53,28 @@ module Revolut
       raise Revolut::Error, 'Invalid environment provided.' unless AVAILABLE_ENVIRONMENTS.include?(env_sym)
 
       @environment = env_sym
+    end
+
+    # Sets the Ed25519 private key used to sign requests.
+    #
+    # @param pem [String] Private key in PEM format.
+    def signing_key=(pem)
+      key = OpenSSL::PKey.read(pem)
+      if key.oid != 'ED25519' || !private_key?(key)
+        raise Revolut::Error, 'Signing key must be an Ed25519 private key.'
+      end
+
+      @signing_key = key
+    end
+
+    private
+
+    # Generic PKey has no #private?; a public-only key cannot export private material.
+    def private_key?(key)
+      key.private_to_der
+      true
+    rescue OpenSSL::PKey::PKeyError
+      false
     end
   end
 end
