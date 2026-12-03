@@ -68,4 +68,11 @@ RSpec.describe Revolut::Client, 'request signing' do
     expect { described_class.new(api_key: 'test_key', signing_key: rsa_key) }
       .to raise_error(Revolut::Error, /Ed25519/)
   end
+
+  it 'rejects an Ed25519 public key' do
+    public_key = OpenSSL::PKey.read(demo_private_key).public_to_pem
+
+    expect { described_class.new(api_key: 'test_key', signing_key: public_key) }
+      .to raise_error(Revolut::Error, /Ed25519 private key/)
+  end
 end

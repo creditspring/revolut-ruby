@@ -60,9 +60,21 @@ module Revolut
     # @param pem [String] Private key in PEM format.
     def signing_key=(pem)
       key = OpenSSL::PKey.read(pem)
-      raise Revolut::Error, 'Signing key must be an Ed25519 private key.' unless key.oid == 'ED25519'
+      if key.oid != 'ED25519' || !private_key?(key)
+        raise Revolut::Error, 'Signing key must be an Ed25519 private key.'
+      end
 
       @signing_key = key
+    end
+
+    private
+
+    # Generic PKey has no #private?; a public-only key cannot export private material.
+    def private_key?(key)
+      key.private_to_der
+      true
+    rescue OpenSSL::PKey::PKeyError
+      false
     end
   end
 end
